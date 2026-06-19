@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ChronoFlow - Premium deadline monitoring dashboard to track your daily and upcoming deadlines in one beautiful place.">
+  <title>ChronoFlow // Deadline Monitor</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-icon">
+          <i data-lucide="clock"></i>
+        </div>
+        <span class="brand-name">ChronoFlow</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" id="btn-nav-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="calendar" id="btn-nav-calendar">
+          <i data-lucide="calendar"></i>
+          <span>Calendar</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-btn" aria-label="Toggle light/dark theme">
+          <i data-lucide="moon"></i>
+          <span>Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="app-header">
+        <div class="header-title-area">
+          <h1>Welcome Back</h1>
+          <p class="subtitle" id="current-date-display">Friday, June 19, 2026</p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btn-new-deadline" commandfor="deadline-dialog" command="showModal">
+            <i data-lucide="plus-circle"></i>
+            <span>New Deadline</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Stats Section -->
+      <section class="stats-grid">
+        <!-- Next Urgent Card -->
+        <div class="stats-card next-urgent-card glass-card">
+          <div class="card-glow"></div>
+          <div class="card-header">
+            <h3>Next Immediate Deadline</h3>
+            <span class="badge badge-pulse" id="next-priority-badge">High</span>
+          </div>
+          <div class="card-body">
+            <h2 id="next-deadline-title">No upcoming deadlines</h2>
+            <p id="next-deadline-meta" class="text-secondary">-</p>
+            <div class="countdown-display" id="next-countdown">
+              <div class="countdown-unit">
+                <span class="number" id="cd-hours">00</span>
+                <span class="label">Hours</span>
+              </div>
+              <div class="countdown-divider">:</div>
+              <div class="countdown-unit">
+                <span class="number" id="cd-minutes">00</span>
+                <span class="label">Mins</span>
+              </div>
+              <div class="countdown-divider">:</div>
+              <div class="countdown-unit">
+                <span class="number" id="cd-seconds">00</span>
+                <span class="label">Secs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="stats-card progress-card glass-card">
+          <div class="card-header">
+            <h3>Completion Ratio</h3>
+            <i data-lucide="trending-up" class="text-teal"></i>
+          </div>
+          <div class="card-body progress-body">
+            <div class="progress-radial">
+              <svg viewBox="0 0 100 100">
+                <circle class="bg" cx="50" cy="50" r="40"></circle>
+                <circle class="meter" cx="50" cy="50" r="40" id="stat-progress-circle"></circle>
+              </svg>
+              <div class="progress-text">
+                <span class="percent" id="stat-progress-percent">0%</span>
+                <span class="label" id="stat-progress-ratio">0 / 0 Done</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Insights Card -->
+        <div class="stats-card insights-card glass-card">
+          <div class="card-header">
+            <h3>Quick Insights</h3>
+            <i data-lucide="bar-chart-3" class="text-blue"></i>
+          </div>
+          <div class="card-body insights-body">
+            <div class="insight-row">
+              <span class="insight-label"><i data-lucide="alert-circle" class="text-coral"></i> Overdue</span>
+              <span class="insight-value" id="insight-overdue">0</span>
+            </div>
+            <div class="insight-row">
+              <span class="insight-label"><i data-lucide="calendar-days" class="text-gold"></i> Due Today</span>
+              <span class="insight-value" id="insight-today">0</span>
+            </div>
+            <div class="insight-row">
+              <span class="insight-label"><i data-lucide="check-circle-2" class="text-teal"></i> Done This Week</span>
+              <span class="insight-value" id="insight-completed">0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Controls Bar -->
+      <section class="controls-bar glass-card">
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="search-input" placeholder="Search deadlines...">
+        </div>
+        
+        <div class="filter-options">
+          <select id="filter-category" aria-label="Filter by Category">
+            <option value="all">All Categories</option>
+            <option value="Work">💼 Work</option>
+            <option value="Personal">🏠 Personal</option>
+            <option value="Study">📚 Study</option>
+            <option value="Finance">💳 Finance</option>
+            <option value="Other">🏷️ Other</option>
+          </select>
+
+          <select id="filter-priority" aria-label="Filter by Priority">
+            <option value="all">All Priorities</option>
+            <option value="high">🔴 High</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+
+          <select id="sort-order" aria-label="Sort Order">
+            <option value="date-asc">Due Date (Soonest)</option>
+            <option value="date-desc">Due Date (Latest)</option>
+            <option value="priority-desc">Priority (High to Low)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Dashboard View Panel -->
+      <section id="panel-dashboard" class="view-panel active">
+        <div class="deadline-sections">
+          <!-- Overdue Section -->
+          <div class="deadline-section overdue-section hidden" id="sec-overdue">
+            <h2 class="section-title text-coral"><i data-lucide="alert-octagon"></i> Overdue</h2>
+            <div class="deadline-list" id="list-overdue"></div>
+          </div>
+
+          <!-- Due Today Section -->
+          <div class="deadline-section today-section" id="sec-today">
+            <h2 class="section-title text-gold"><i data-lucide="calendar-clock"></i> Due Today</h2>
+            <div class="deadline-list" id="list-today">
+              <div class="empty-state">No deadlines due today. Keep it up!</div>
+            </div>
+          </div>
+
+          <!-- Upcoming Section -->
+          <div class="deadline-section upcoming-section" id="sec-upcoming">
+            <h2 class="section-title text-teal"><i data-lucide="calendar-range"></i> Upcoming</h2>
+            
+            <div class="upcoming-group" id="group-week">
+              <h3 class="group-title">This Week</h3>
+              <div class="deadline-list" id="list-week"></div>
+            </div>
+            
+            <div class="upcoming-group" id="group-next-week">
+              <h3 class="group-title">Next Week</h3>
+              <div class="deadline-list" id="list-next-week"></div>
+            </div>
+            
+            <div class="upcoming-group" id="group-later">
+              <h3 class="group-title">Later</h3>
+              <div class="deadline-list" id="list-later"></div>
+            </div>
+            
+            <div id="list-upcoming-empty" class="empty-state hidden">No upcoming deadlines scheduled.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calendar View Panel -->
+      <section id="panel-calendar" class="view-panel">
+        <div class="calendar-container glass-card">
+          <div class="calendar-header">
+            <button class="btn btn-icon" id="cal-prev-month"><i data-lucide="chevron-left"></i></button>
+            <h2 id="cal-month-year">June 2026</h2>
+            <button class="btn btn-icon" id="cal-next-month"><i data-lucide="chevron-right"></i></button>
+          </div>
+          
+          <div class="calendar-grid-header">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+          </div>
+          
+          <div class="calendar-grid-body" id="calendar-days-grid">
+            <!-- Rendered by JavaScript -->
+          </div>
+        </div>
+
+        <div class="calendar-day-detail glass-card hidden" id="calendar-day-details-panel">
+          <div class="panel-header">
+            <h3 id="selected-day-title">Deadlines for Friday, June 19</h3>
+            <button class="btn btn-icon-small" id="close-day-details"><i data-lucide="x"></i></button>
+          </div>
+          <div class="deadline-list" id="selected-day-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Modal Dialog -->
+  <dialog id="deadline-dialog" closedby="any" aria-labelledby="dialog-title" class="glass-dialog">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <h2 id="dialog-title">New Deadline</h2>
+        <button class="btn btn-icon-small" id="btn-close-dialog" aria-label="Close dialog"><i data-lucide="x"></i></button>
+      </header>
+      
+      <form id="deadline-form" method="dialog">
+        <input type="hidden" id="edit-id">
+        
+        <div class="form-group">
+          <label for="input-title">Deadline Title</label>
+          <input type="text" id="input-title" required placeholder="What needs to be completed?" maxlength="80">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-date">Due Date</label>
+            <input type="date" id="input-date" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="input-time">Due Time</label>
+            <input type="time" id="input-time" required value="23:59">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-category">Category</label>
+            <select id="input-category" required>
+              <option value="Work">💼 Work</option>
+              <option value="Personal">🏠 Personal</option>
+              <option value="Study">📚 Study</option>
+              <option value="Finance">💳 Finance</option>
+              <option value="Other">🏷️ Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-priority">Priority Level</label>
+            <div class="priority-selector">
+              <input type="radio" name="priority" id="p-low" value="low">
+              <label for="p-low" class="p-btn low">Low</label>
+              
+              <input type="radio" name="priority" id="p-medium" value="medium" checked>
+              <label for="p-medium" class="p-btn medium">Medium</label>
+              
+              <input type="radio" name="priority" id="p-high" value="high">
+              <label for="p-high" class="p-btn high">High</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-desc">Notes / Description (Optional)</label>
+          <textarea id="input-desc" rows="3" placeholder="Add additional details, links, or sub-tasks..."></textarea>
+        </div>
+
+        <footer class="dialog-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-dialog">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-deadline">Save Deadline</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Details Inspection Modal -->
+  <dialog id="details-dialog" closedby="any" aria-labelledby="details-title" class="glass-dialog">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <span class="badge" id="details-priority">Medium</span>
+        <button class="btn btn-icon-small" id="btn-close-details" aria-label="Close"><i data-lucide="x"></i></button>
+      </header>
+      
+      <div class="details-body">
+        <h2 id="details-title">Deadline Title</h2>
+        <div class="details-meta-row">
+          <span class="meta-item"><i data-lucide="tag"></i> <span id="details-category">Work</span></span>
+          <span class="meta-item"><i data-lucide="calendar"></i> <span id="details-date">June 19, 2026</span></span>
+          <span class="meta-item"><i data-lucide="clock"></i> <span id="details-time">11:59 PM</span></span>
+        </div>
+        
+        <div class="details-countdown-alert text-gold" id="details-countdown-msg">
+          <i data-lucide="hourglass"></i>
+          <span>Due in 2 hours</span>
+        </div>
+        
+        <div class="details-desc-box">
+          <h4>Notes</h4>
+          <p id="details-desc">No details provided.</p>
+        </div>
+      </div>
+      
+      <footer class="dialog-footer details-footer">
+        <div class="footer-left">
+          <button class="btn btn-icon-only text-coral" id="btn-delete-deadline" title="Delete Deadline">
+            <i data-lucide="trash-2"></i>
+          </button>
+          <button class="btn btn-icon-only text-blue" id="btn-edit-deadline" title="Edit Deadline">
+            <i data-lucide="edit-3"></i>
+          </button>
+        </div>
+        
+        <button class="btn btn-teal" id="btn-complete-toggle">
+          <i data-lucide="check-circle-2"></i>
+          <span id="btn-complete-text">Mark Complete</span>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Notification Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
